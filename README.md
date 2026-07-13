@@ -1,32 +1,23 @@
-# React + TypeScript + Vite
+# SueurVivor 💦
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Appli de reprise physique sur 9 semaines (squat, pompes, gainage, abdos), avec un accent performance foot (gainage/abdos pour sauter et courir). Notif quotidienne à 10h30, vidéos de démo, calendrier de suivi et streaks.
 
-Currently, two official plugins are available:
+## Développement
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Récupérer l'APK Android
+
+Chaque push sur `main` déclenche le workflow **Build APK** (onglet *Actions* du repo GitHub), qui construit un APK de debug via GitHub Actions (gratuit, pas besoin d'Android Studio en local).
+
+1. Aller dans l'onglet **Actions** du repo
+2. Ouvrir le dernier run de "Build APK"
+3. Télécharger l'artifact `sueurvivor-debug-apk`
+4. Transférer l'APK sur le téléphone Android et l'installer (autoriser "sources inconnues" au premier lancement)
+
+## Stack
+
+React + TypeScript + Vite, packagé en appli Android native via [Capacitor](https://capacitorjs.com/).
