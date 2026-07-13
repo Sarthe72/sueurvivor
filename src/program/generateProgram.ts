@@ -46,9 +46,13 @@ const MAIN_ABDO_ROTATION = ['crunch', 'dead_bug', 'releves_jambes'] as const;
 const UNILATERAL_ROTATION = ['fentes', 'pont_fessier', 'fentes_bulgares'] as const;
 
 function addDays(iso: string, days: number): string {
-  const d = new Date(iso + 'T00:00:00');
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  date.setDate(date.getDate() + days);
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
 }
 
 function buildSession(cfg: WeekConfig, sessionIndexInWeek: number, globalSessionIndex: number): Pick<DayPlan, 'circuit' | 'bonusAbs' | 'finisher' | 'rounds'> {
