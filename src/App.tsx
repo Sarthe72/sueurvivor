@@ -5,7 +5,7 @@ import CalendarView from './screens/CalendarView';
 import Progress from './screens/Progress';
 import { generateProgram } from './program/generateProgram';
 import { loadLog, saveDayStatus, clearDayStatus } from './lib/storage';
-import { setupDailyReminder } from './lib/notifications';
+import { setupDailyReminder, refreshEveningReminder } from './lib/notifications';
 import type { DayLog } from './types';
 
 type Tab = 'today' | 'calendar' | 'progress';
@@ -19,6 +19,12 @@ function App() {
     loadLog().then(setLog);
     setupDailyReminder();
   }, []);
+
+  // Re-evaluated on load and after every validate/undo: cancels the 17h nag
+  // as soon as today's session is marked done (or reschedules it if undone).
+  useEffect(() => {
+    refreshEveningReminder(program, log);
+  }, [program, log]);
 
   const handleValidate = async (date: string, status: 'done' | 'foot') => {
     const next = await saveDayStatus(date, status);

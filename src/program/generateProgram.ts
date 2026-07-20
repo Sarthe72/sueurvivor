@@ -1,4 +1,5 @@
 import type { DayPlan, ExerciseSpec, Phase } from '../types';
+import { addDays } from '../lib/date';
 
 export const PROGRAM_START = '2026-07-13';
 export const PROGRAM_WEEKS = 9;
@@ -44,16 +45,6 @@ const BONUS_ABS_ROTATION: ExerciseSpec[][] = [
 
 const MAIN_ABDO_ROTATION = ['crunch', 'dead_bug', 'releves_jambes'] as const;
 const UNILATERAL_ROTATION = ['fentes', 'pont_fessier', 'fentes_bulgares'] as const;
-
-function addDays(iso: string, days: number): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  const date = new Date(y, m - 1, d);
-  date.setDate(date.getDate() + days);
-  const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const dd = String(date.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
 
 function buildSession(cfg: WeekConfig, sessionIndexInWeek: number, globalSessionIndex: number): Pick<DayPlan, 'circuit' | 'bonusAbs' | 'finisher' | 'rounds'> {
   const mainAbdo = MAIN_ABDO_ROTATION[globalSessionIndex % MAIN_ABDO_ROTATION.length];
