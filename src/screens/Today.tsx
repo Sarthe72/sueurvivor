@@ -1,6 +1,7 @@
 import { EXERCISES } from '../data/exercises';
 import { addDays, formatDayLabel, todayIso } from '../lib/date';
 import { resolveStatus } from '../lib/stats';
+import ExerciseTimer from '../components/ExerciseTimer';
 import type { DayLog, DayPlan, DayStatus, ExerciseSpec } from '../types';
 
 interface TodayProps {
@@ -20,7 +21,7 @@ function ExerciseRow({ spec }: { spec: ExerciseSpec }) {
     <div className="exercise-row">
       <div className="exercise-info">
         <span className="exercise-name">{ex.name}</span>
-        <span className="exercise-qty">{qty}</span>
+        {spec.durationSec ? <ExerciseTimer seconds={spec.durationSec} label={qty} /> : <span className="exercise-qty">{qty}</span>}
       </div>
       <a className="video-link" href={ex.youtubeUrl} target="_blank" rel="noopener noreferrer">
         ▶ Vidéo

@@ -6,6 +6,7 @@ import type { DayLog, DayPlan } from '../types';
 
 const MORNING_NOTIFICATION_ID = 1;
 const EVENING_REMINDER_ID = 2;
+const WEEKLY_RECAP_ID = 3;
 
 export async function setupDailyReminder(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
@@ -62,6 +63,54 @@ export async function refreshEveningReminder(program: DayPlan[], log: DayLog): P
         id: EVENING_REMINDER_ID,
         title: 'SueurVivor 💦',
         body: "Ta séance du jour n'est pas encore faite, il reste un peu de temps !",
+        schedule: { at: target, allowWhileIdle: true },
+      },
+    ],
+  });
+}
+
+// Called on app open and after every validate/undo: (re)schedules the recap
+// for this week's Sunday 19h00 with the current tally. Since the content is
+// fixed at schedule time, opening the app during the week keeps it accurate;
+// it won't reflect a session done between the last open and Sunday evening.
+export async function refreshWeeklyRecap(program: DayPlan[], log: DayLog): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+
+  await LocalNotifications.cancel({ notifications: [{ id: WEEKLY_RECAP_ID }] });
+
+  const iso = todayIso();
+  const today = program.find((d) => d.date === iso);
+  if (!today) return;
+
+  const weekSessions = program.filter((d) => d.week === today.week && d.type === 'seance');
+  const total = weekSessions.length;
+  if (total === 0) return;
+
+  const validated = weekSessions.filter((d) => {
+    const s = resolveStatus(d, log, iso);
+    return s === 'done' || s === 'foot';
+  }).length;
+
+  const perm = await LocalNotifications.checkPermissions();
+  if (perm.display !== 'granted') return;
+
+  const now = new Date();
+  const target = new Date();
+  const daysUntilSunday = (7 - now.getDay()) % 7;
+  target.setDate(now.getDate() + daysUntilSunday);
+  target.setHours(19, 0, 0, 0);
+  if (target.getTime() <= now.getTime()) return;
+
+  const body = validated >= total
+    ? `Semaine parfaite : ${validated}/${total} séances faites ! 🏆`
+    : `Cette semaine : ${validated}/${total} séances faites 💪`;
+
+  await LocalNotifications.schedule({
+    notifications: [
+      {
+        id: WEEKLY_RECAP_ID,
+        title: 'SueurVivor 💦',
+        body,
         schedule: { at: target, allowWhileIdle: true },
       },
     ],

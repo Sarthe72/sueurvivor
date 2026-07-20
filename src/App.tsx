@@ -5,7 +5,8 @@ import CalendarView from './screens/CalendarView';
 import Progress from './screens/Progress';
 import { generateProgram } from './program/generateProgram';
 import { loadLog, saveDayStatus, clearDayStatus } from './lib/storage';
-import { setupDailyReminder, refreshEveningReminder } from './lib/notifications';
+import { setupDailyReminder, refreshEveningReminder, refreshWeeklyRecap } from './lib/notifications';
+import { celebrateSessionDone } from './lib/feedback';
 import type { DayLog } from './types';
 
 type Tab = 'today' | 'calendar' | 'progress';
@@ -21,14 +22,17 @@ function App() {
   }, []);
 
   // Re-evaluated on load and after every validate/undo: cancels the 17h nag
-  // as soon as today's session is marked done (or reschedules it if undone).
+  // as soon as today's session is marked done (or reschedules it if undone),
+  // and keeps the Sunday recap's tally current.
   useEffect(() => {
     refreshEveningReminder(program, log);
+    refreshWeeklyRecap(program, log);
   }, [program, log]);
 
   const handleValidate = async (date: string, status: 'done' | 'foot') => {
     const next = await saveDayStatus(date, status);
     setLog(next);
+    celebrateSessionDone();
   };
 
   const handleUndo = async (date: string) => {
